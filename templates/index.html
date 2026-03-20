@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Library Management System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h1>Welcome to Library Management System</h1>
+        <p>Manage your library efficiently with our advanced features.</p>
+        
+        {% if current_user.role == 'librarian' %}
+        <div class="row mt-4">
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title">Total Books</h5>
+                        <p class="card-text display-4">{{ books|length }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title">Available Books</h5>
+                        <p class="card-text display-4">{{ books|selectattr('available_copies', 'greaterthan', 0)|list|length }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title">Active Transactions</h5>
+                        <p class="card-text display-4">{{ books|sum(attribute='total_copies') - books|sum(attribute='available_copies') }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title">Overdue Books</h5>
+                        <p class="card-text display-4">0</p> <!-- Placeholder, would need to calculate -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        <div class="mt-4">
+            <h3>Recent Books</h3>
+            <div class="row">
+                {% for book in books[:6] %}
+                <div class="col-md-4 mb-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ book.title }}</h5>
+                            <h6 class="card-subtitle mb-2 text-muted">by {{ book.author }}</h6>
+                            <p class="card-text">{{ book.description|truncate(100) if book.description else 'No description available.' }}</p>
+                            <p class="card-text"><small class="text-muted">Available: {{ book.available_copies }}/{{ book.total_copies }}</small></p>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

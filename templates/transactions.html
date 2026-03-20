@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Transactions - Library Management System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Transactions</h2>
+    <a href="{{ url_for('issue_book') }}" class="btn btn-primary">Issue Book</a>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Book</th>
+                <th>Member</th>
+                <th>Issue Date</th>
+                <th>Due Date</th>
+                <th>Return Date</th>
+                <th>Fine</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for transaction in transactions %}
+            <tr>
+                <td>{{ transaction.book.title }}</td>
+                <td>{{ transaction.member.name }}</td>
+                <td>{{ transaction.issue_date.strftime('%Y-%m-%d') }}</td>
+                <td>{{ transaction.due_date.strftime('%Y-%m-%d') }}</td>
+                <td>{{ transaction.return_date.strftime('%Y-%m-%d') if transaction.return_date else 'Not returned' }}</td>
+                <td>${{ "%.2f"|format(transaction.fine) }}</td>
+                <td>
+                    <span class="badge bg-{{ 'success' if transaction.status == 'returned' else 'warning' if transaction.status == 'issued' else 'danger' }}">
+                        {{ transaction.status }}
+                    </span>
+                </td>
+                <td>
+                    {% if transaction.status == 'issued' %}
+                    <a href="{{ url_for('return_book', id=transaction.id) }}" class="btn btn-sm btn-success">Return</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
